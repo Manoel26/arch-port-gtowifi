@@ -1,0 +1,11 @@
+# Monta o cartão externo /dev/%i em /run/media/alarm/<rótulo>.
+# O udev inicia isto quando o cartão aparece (SYSTEMD_WANTS); o próprio
+# script decide se é um cartão de verdade — o disco do sistema (mmcblk0)
+# fica de fora. Sem RemainAfterExit: ao retirar e colocar de novo, o
+# serviço pode começar outra vez.
+[Unit]
+Description=Mount external card /dev/%i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gtowifi-automount %i

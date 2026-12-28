@@ -1,0 +1,19 @@
+[Unit]
+Description=gtowifi: OBEX daemon (recebimento de arquivos Bluetooth)
+After=bluetooth.target
+Wants=bluetooth.target
+
+[Service]
+User=alarm
+Group=alarm
+Environment=HOME=/home/alarm
+Environment=XDG_DOWNLOAD_DIR=/home/alarm/Downloads
+# A pasta de destino precisa existir: sem ela o obexd morre na hora de
+# montar a root folder, o serviço entra em restart-loop e o tablet perde
+# o registro OPP no SDP — some da lista de envio do celular.
+ExecStartPre=/usr/bin/mkdir -p /home/alarm/Downloads
+ExecStart=/usr/lib/bluetooth/obexd -s -a -r /home/alarm/Downloads
+Restart=on-failure
+
+[Install]
+WantedBy=bluetooth.target

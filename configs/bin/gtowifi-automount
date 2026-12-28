@@ -1,0 +1,48 @@
+#!/bin/sh
+# gtowifi-automount — monta cartões externos em /run/media/alarm/<rótulo>
+# Chamado pelo udev quando um cartão aparece (microSD em mmcblk1, pendrive
+# USB). O gerenciador de arquivos do pShell procura em /run/media/ e mostra
+# o cartão na primeira tela, ao lado de "This device".
+# O disco que hospeda a raiz (mmcblk0) fica de fora: é o sistema.
+name="$1"
+[ -n "$name" ] || exit 0
+dev="/dev/$name"
+[ -b "$dev" ] || exit 0
+
+# Em que disco isso mora?
+type=$(lsblk -n -d -o TYPE "$dev" 2>/dev/null)
+if [ "$type" = "part" ]; then
+    parent=$(lsblk -n -o PKNAME "$dev" 2>/dev/null | head -n1)
+else
+    parent="$name"
+fi
+root=$(findmnt -n -o SOURCE / 2>/dev/null)
+root=${root#/dev/}
+rootpart=$(lsblk -n -o PKNAME "/dev/$root" 2>/dev/null | head -n1)
+rootdisk="${rootpart:-$root}"
+[ "$parent" = "$rootdisk" ] && exit 0
+
+# Só sistemas de arquivos de cartão, e que dão para ler daqui.
+fstype=$(lsblk -n -d -o FSTYPE "$dev" 2>/dev/null)
+case "$fstype" in
+    vfat|exfat|f2fs|ext4|ext3|ext2) ;;
+    *) exit 0 ;;
+esac
+
+# Já montado?
+[ -n "$(lsblk -n -d -o MOUNTPOINT "$dev" 2>/dev/null)" ] && exit 0
+
+# Onde: /run/media/alarm/<rótulo>, com o alarm dono de tudo (como no Android).
+label=$(lsblk -n -d -o LABEL "$dev" 2>/dev/null)
+[ -n "$label" ] || label="$name"
+label=$(printf '%s' "$label" | tr '/\\' '__' | cut -c1-32)
+mnt="/run/media/alarm/$label"
+mkdir -p "$mnt" 2>/dev/null || exit 0
+
+case "$fstype" in
+    vfat|exfat)
+        mount -t "$fstype" -o uid=1000,gid=1000,umask=000 "$dev" "$mnt" 2>/dev/null ;;
+    *)
+        mount -t "$fstype" "$dev" "$mnt" 2>/dev/null ;;
+esac || rmdir "$mnt" 2>/dev/null
+exit 0

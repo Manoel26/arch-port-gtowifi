@@ -1,0 +1,12 @@
+# Cartões externos (microSD em mmcblk1, pendrive USB): o udev não pode
+# montar por conta própria (o sandbox do systemd-udevd não tem
+# CAP_SYS_ADMIN), então ele pede ao systemd — os serviços abaixo têm
+# permissão de root. O gerenciador de arquivos do pShell procura em
+# /run/media/alarm/ e mostra o cartão na primeira tela, ao lado de
+# "This device", com o espaço livre. O disco do sistema (mmcblk0) é
+# ignorado dentro do script, assim como as partições sem sistema de
+# arquivos.
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_WANTS}+="gtowifi-automount@%k.service"
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_WANTS}+="gtowifi-automount@%k.service"
+ACTION=="remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", RUN+="/usr/bin/systemctl start --no-block gtowifi-desmontar@%k.service"
+ACTION=="remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", RUN+="/usr/bin/systemctl start --no-block gtowifi-desmontar@%k.service"

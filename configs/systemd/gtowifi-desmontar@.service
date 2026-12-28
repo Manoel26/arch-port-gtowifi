@@ -1,0 +1,9 @@
+# Desmonta o que ficou montado de /dev/%i ao retirar o cartão, e tira a
+# pasta vazia de /run/media/alarm/ — o cartão some do gerenciador de
+# arquivos do pShell junto com ele.
+[Unit]
+Description=Unmount external card /dev/%i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gtowifi-desmontar %i

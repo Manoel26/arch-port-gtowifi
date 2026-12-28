@@ -1,0 +1,4 @@
+# /etc/fstab — Arch Linux no SM-T290 (gtowifi)
+# root= já vem do cmdline do extlinux (/dev/mmcblk0p69)
+/dev/mmcblk0p69   /       ext4   rw,relatime            0  1
+/swapfile         none    swap   sw                     0  0

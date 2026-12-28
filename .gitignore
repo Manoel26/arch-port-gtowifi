@@ -1,0 +1,26 @@
+# ── Imagens grandes (rebuilt com os scripts; não cabem no GitHub) ──
+*.img
+rootfs/
+rootfs-*/
+kernel/build/
+# Images duplicados do kit de flash (o kernel principal está em kernel/Image)
+kernel/boot-installer/files-*/Image*
+
+# ── Assets de release (vão para a aba Releases do GitHub, não para a árvore) ──
+releases/
+*.xz
+
+# ── Logs ──
+docs/logs/
+*.log
+
+# ── Temporários / backups ──
+*.bak
+*.prev-*
+*.tmp
+*.old
+
+# ── Editores / SO ──
+*~
+.swp
+.DS_Store

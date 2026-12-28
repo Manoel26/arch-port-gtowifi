@@ -1,0 +1,17 @@
+#!/bin/sh
+# gtowifi-desmontar — desmonta o cartão retirado e tira a pasta vazia
+# Chamado pelo udev ao retirar o cartão; a pasta em /run/media/alarm/
+# some junto, e o cartão deixa de aparecer no gerenciador de arquivos.
+name="$1"
+[ -n "$name" ] || exit 0
+awk -v d="/dev/$name" '
+    $1 == d || index($1, d "p") == 1 { print $2 }
+' /proc/mounts | while read -r m; do
+    case "$m" in
+        /media/*|/run/media/*)
+            umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null
+            rmdir "$m" 2>/dev/null
+            ;;
+    esac
+done
+exit 0

@@ -1,0 +1,3 @@
+cd139cef6b4748b6eecf4a8797bf391b  Image
+95fcc501e088ce869bc3892e4b2605bd  sdm429-samsung-gtowifi.dtb
+fa03162e40c564660ffe8265adac1a59  boot-installer/arch-boot-cache-ili9881c.img

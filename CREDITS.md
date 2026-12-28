@@ -43,6 +43,16 @@ touch, configs de módulos) — adaptados de `runit`/Void para
   perfil UCM2 `Samsung/gtowifi`, portado da base Void).
 - **NetworkManager / wpa_supplicant / bluez / iio-sensor-proxy** — rede,
   Wi-Fi (wcn36xx), Bluetooth (btqcomsmd) e sensores (qcom_smgr).
+- **uMTP-Responder** ([`viveris/uMTP-Responder`](https://github.com/viveris/uMTP-Responder),
+  tag `umtprd-1.8.1`, **GPLv3**) — o daemon MTP do *File transfer* pelo cabo
+  USB. Não está nos repositórios do Arch Linux ARM, então
+  [`scripts/build-umtprd.sh`](scripts/build-umtprd.sh) o compila (cross ou
+  nativo); a licença vai instalada em
+  `/usr/share/licenses/umtprd/LICENSE`.
+- **Cheip OS** — o mecanismo do *File transfer* (`system/cheip-usb`,
+  `usb files on|off`: FunctionFS + umtprd ao lado do CDC-ECM no mesmo
+  gadget) foi a referência portada para o gadget `gtowifi`
+  (`configs/sbin/gtowifi-mtp`).
 - **Void Linux Project & runit** — ecossistema da base original
   (configs/overlay portados para systemd).
 - **Heimdall** (Benjamin Dobell / Henrik Grimler) — flash em Download Mode

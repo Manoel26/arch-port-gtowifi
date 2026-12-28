@@ -27,7 +27,7 @@ sudo mkdir -p "$R/usr/local/sbin" "$R/usr/local/bin" \
 
 # scripts (firstboot firmware + gadget usb + utilitarios)
 sudo cp "$VOID/usr/local/sbin/gtowifi-firstboot-firmware.sh" "$R/usr/local/sbin/"
-sudo cp "$VOID/usr/local/sbin/gtowifi-usb-gadget.sh"          "$R/usr/local/sbin/"
+sudo cp "$CFG/sbin/gtowifi-usb-gadget.sh"                    "$R/usr/local/sbin/"
 sudo cp "$VOID/usr/local/bin/gtowifi-touch-sync"              "$R/usr/local/bin/"
 sudo cp "$VOID/usr/local/bin/gtowifi-vol"                     "$R/usr/local/bin/"
 sudo cp "$VOID/usr/local/bin/rotate-screen"                   "$R/usr/local/bin/"
@@ -47,6 +47,12 @@ sudo cp "$VOID/etc/NetworkManager/conf.d/99-unmanaged-usb0.conf" \
 sudo cp "$VOID/etc/udev/rules.d/99-gtowifi-hide-emmc-partitions.rules" "$R/etc/udev/rules.d/"
 sudo cp "$CFG/udev/98-gtowifi-automount.rules"                         "$R/etc/udev/rules.d/"
 sudo install -m755 "$CFG/bin/gtowifi-automount" "$CFG/bin/gtowifi-desmontar" "$R/usr/local/bin/"
+# File transfer (MTP): daemon + switch script + sudoers do Settings
+sudo install -m755 "$CFG/bin/umtprd" "$R/usr/local/bin/"
+sudo install -m755 "$CFG/sbin/gtowifi-mtp" "$R/usr/local/sbin/"
+sudo install -Dm440 "$CFG/sudoers/gtowifi-mtp" "$R/etc/sudoers.d/gtowifi-mtp"
+# umtprd é GPLv3 (uMTP-Responder de viveris): a licença vai junto
+sudo install -Dm644 "$CFG/bin/umtprd.LICENSE" "$R/usr/share/licenses/umtprd/LICENSE"
 sudo install -m644 "$CFG/systemd/gtowifi-automount@.service" "$CFG/systemd/gtowifi-desmontar@.service" "$CFG/systemd/obexd-gtowifi.service" "$R/etc/systemd/system/"
 sudo cp "$VOID/etc/ssh/sshd_config.d/99-gtowifi.conf"                  "$R/etc/ssh/sshd_config.d/"
 sudo cp "$VOID/etc/X11/xorg.conf.d/99-gtowifi-landscape.conf"          "$R/etc/X11/xorg.conf.d/"

@@ -177,6 +177,17 @@ sobe. Via Wi-Fi: `ssh alarm@<ip-do-tablet>`. **Troque as senhas**
    28/12; md5 novos nas tabelas acima). No primeiro boot: conectar em
    Configurações → WiFi ou `nmcli device wifi connect <SSID> password <senha>`.
    O aparelho de teste mantém a própria rede salva.
+8. **File transfer pelo cabo USB (MTP)** — portado do Cheip OS
+   (`cheip-usb`, `usb files on|off`) para o gadget `gtowifi`: nova página
+   **Connected devices** no pshell (chave *File transfer*) e o script
+   `gtowifi-mtp on|off|status`, que acrescenta a função `ffs.mtp` ao lado
+   do `ecm.usb0` (FunctionFS + uMTP-Responder 1.8.1, compilado porque não
+   está nos repos do ALARM) e devolve 172.16.42.1 na hora — **a rede pelo
+   cabo continua funcionando**. expõe *Documents, Downloads, Pictures,
+   Music, Movies* e o cartão SD; o estado (`/var/lib/gtowifi/mtp`) é
+   reaplicado no boot. **Testado:** o PC montou o tablet via gvfs, leu a
+   foto de 2,6 MB e gravou um arquivo; `off` removeu a função sem derrubar
+   a rede. *(Não está nas imagens desta release — virá na próxima.)*
 
 ## Limitações conhecidas (variante pShellMaterial)
 

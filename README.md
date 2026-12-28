@@ -263,6 +263,51 @@ Três problemas distintos, diagnosticados e corrigidos no tablet:
    tablet pode ficar com Wi-Fi ligado). Escaneamentos não eram o problema:
    nenhum `RequestScan`/bgscan ativo nas janelas de falha.
 
+### File transfer — arquivos pelo cabo USB (MTP, 28/12/2026)
+
+Nova página **Connected devices** em Configurações (logo abaixo de
+Bluetooth), com a chave **File transfer**: ligada, o tablet aparece no
+gerenciador de arquivos do computador pelo cabo (MTP), como no Android —
+navegar e copiar para/vim de *Documents, Downloads, Pictures, Music, Movies*
+e do cartão SD — a lista de pastas é feita ao ligar, então um cartão
+colocado depois só aparece desligando e ligando a chave de novo. **A rede
+pelo mesmo cabo continua
+funcionando** (SSH em 172.16.42.1): o gadget é desamarrado só no instante de
+acrescentar/retirar a função e o IP volta na hora.
+
+Portado do **Cheip OS** (`system/cheip-usb`, `usb files on|off`) para o
+gadget `gtowifi`, em quatro peças:
+
+1. **`configs/sbin/gtowifi-mtp`** (`on|off|status`) — monta o *functionfs*
+   em `/dev/ffs-mtp`, escreve `/etc/umtprd/umtprd.conf` (as pastas do
+   `alarm` + o SD montado, `no_inotify 0x1`, buffers de 16 KB — o inotify
+   com a home inteira e buffers de 1 MB travou o Cheip OS), sobe o `umtprd`,
+   espera os endpoints existirem, desamarra o UDC, liga a função `ffs.mtp`
+   ao lado do `ecm.usb0` em `configs/c.1/`, reamarra e devolve
+   172.16.42.1/24. Se o bind falhar, desfaz tudo e mantém só a rede. O
+   estado fica em `/var/lib/gtowifi/mtp`; o `gtowifi-usb-gadget.sh` o
+   reaplica no boot (ligou, continua ligado).
+2. **`configs/bin/umtprd`** — uMTP-Responder 1.8.1, que não está nos
+   repositórios do Arch Linux ARM: `scripts/build-umtprd.sh` compila (cross
+   `aarch64-linux-gnu-gcc` ou `--native` no próprio tablet).
+3. **`configs/sudoers/gtowifi-mtp`** — um único comando sem senha
+   (`alarm ALL=(root) NOPASSWD: /usr/local/sbin/gtowifi-mtp`), só para a
+   chave do shell; todo o resto continua sendo root.
+4. **pShellMaterial** — `src/services/mtp.rs` (estado pelo marcador, que o
+   usuário lê sem sudo; a chave roda `sudo -n gtowifi-mtp on|off`) e a
+   página no `src/launcher/settings.rs` + `src/native/prefs.rs`.
+
+**Testado no tablet (28/12):** `gtowifi-mtp on` → o PC (Ubuntu 26.04)
+enumerou `1d6b:0104` com a interface *Imaging* (classe 6) junto do ECM e o
+gvfs montou `Samsung_SM-T290_Void_Linux_USB_Ethernet_gtowifi-void`;
+`gio list` mostrou as cinco pastas + `SD MXT-USB`; leu a foto de 2,6 MB e
+gravou um arquivo em `Downloads` (dono `alarm`, conteúdo certo).
+`gtowifi-mtp off` → função saiu, `umtprd` morto, marcador removido, rede
+intacta. Log em `/var/log/gtowifi-mtp.log`.
+
+> Não está nas imagens da release `v2026.12.28` (que já tinham sido
+> publicadas); vem na próxima. No tablet de teste está instalado.
+
 ## Resultado final (verificado via SSH 172.16.42.1)
 
 - **Login:** `alarm` / `alarm` (root: `alarm`)

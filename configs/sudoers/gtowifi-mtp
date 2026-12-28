@@ -1,0 +1,4 @@
+# File transfer in Settings (pShell): the switch runs this as root, without
+# a password prompt — it only adds or takes away the MTP function of the USB
+# gadget. Everything else stays root-only.
+alarm ALL=(root) NOPASSWD: /usr/local/sbin/gtowifi-mtp

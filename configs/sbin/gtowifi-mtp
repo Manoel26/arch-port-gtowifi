@@ -1,0 +1,144 @@
+#!/bin/sh
+# File transfer over the USB cable (MTP) — port of Cheip OS "usb files"
+# (cheip-os/system/cheip-usb) for the gtowifi gadget. Adds an ffs.mtp
+# function beside the CDC-ECM network, so the computer sees the tablet's
+# folders in its file manager (Documents, Downloads, Pictures, Music,
+# Movies + whatever is on the SD card). The network keeps working: the
+# gadget is unbound only for the moment the function is added or taken
+# away, and 172.16.42.1 comes straight back.
+#
+# /var/lib/gtowifi/mtp is the state: gtowifi-usb-gadget.sh applies it
+# again at boot, and Settings (pShell) reads it for the switch.
+#
+# usage: gtowifi-mtp on|off|status
+set -u
+G=/sys/kernel/config/usb_gadget/gtowifi
+MARK=/var/lib/gtowifi/mtp
+LOG=/var/log/gtowifi-mtp.log
+
+case "${1:-}" in
+status)
+    [ -e "$MARK" ] && echo on || echo off
+    exit 0
+    ;;
+on|off)
+    exec >>"$LOG" 2>&1
+    ;;
+*)
+    echo "usage: gtowifi-mtp on|off|status" >&2
+    exit 2
+    ;;
+esac
+echo "== $(date) $1"
+
+[ -d "$G" ] || { echo "mtp: no gadget"; exit 1; }
+
+# The network address the cable gives the PC, back on after every rebind.
+net_back() {
+    ip addr add 172.16.42.1/24 dev usb0 2>/dev/null
+    ip link set usb0 up 2>/dev/null
+}
+
+if [ "$1" = on ]; then
+    [ -e "$G/configs/c.1/ffs.mtp" ] && { touch "$MARK"; echo "mtp: already on"; exit 0; }
+    command -v umtprd >/dev/null || { echo "mtp: umtprd missing"; exit 1; }
+    mkdir -p "$G/functions/ffs.mtp" 2>/dev/null
+    mkdir -p /dev/ffs-mtp
+    mountpoint -q /dev/ffs-mtp || mount -t functionfs mtp /dev/ffs-mtp 2>/dev/null
+    mountpoint -q /dev/ffs-mtp || { echo "mtp: functionfs not mounted"; exit 1; }
+
+    # The folders of the user the shell runs as; the SD card when it is in.
+    # inotify stays off and the buffers stay small: umtprd with the whole
+    # home, inotify on and 1 MB buffers froze Cheip OS (0.4.86).
+    mkdir -p /etc/umtprd
+    UID_=1000; GID_=1000; H=/home/alarm
+    STORES="storage \"$H\" \"Internal shared storage\" \"rw\"
+"
+    for d in Documents Downloads Pictures Music Movies; do
+        [ -d "$H/$d" ] || { mkdir -p "$H/$d"; chown "$UID_:$GID_" "$H/$d"; }
+        STORES="${STORES}storage \"$H/$d\" \"$d\" \"rw\"
+"
+    done
+    for s in /run/media/alarm/*; do
+        [ -d "$s" ] || continue
+        STORES="${STORES}storage \"$s\" \"SD $(basename "$s")\" \"rw\"
+"
+    done
+    BAT=$(ls -d /sys/class/power_supply/*/capacity 2>/dev/null | head -n 1)
+    BATL=""; [ -n "$BAT" ] && BATL="battery_capacity \"$BAT\""
+    cat > /etc/umtprd/umtprd.conf <<CONF
+loop_on_disconnect 1
+default_uid ${UID_}
+default_gid ${GID_}
+umask 022
+${STORES}manufacturer "Samsung"
+product "Galaxy Tab A 8.0 (2019)"
+serial "gtowifi"
+firmware_version "Arch Linux ARM"
+interface "MTP"
+${BATL}
+no_inotify 0x1
+sync_when_close 0x1
+usb_max_rd_buffer_size 0x4000
+usb_max_wr_buffer_size 0x4000
+read_buffer_cache_size 0x8000
+usb_vendor_id 0x1d6b
+usb_product_id 0x0104
+usb_class 0x6
+usb_subclass 0x1
+usb_protocol 0x1
+usb_dev_version 0x3008
+usb_functionfs_mode 0x1
+usb_dev_path "/dev/ffs-mtp/ep0"
+usb_epin_path "/dev/ffs-mtp/ep1"
+usb_epout_path "/dev/ffs-mtp/ep2"
+usb_epint_path "/dev/ffs-mtp/ep3"
+usb_max_packet_size 0x200
+CONF
+    pkill -x umtprd 2>/dev/null
+    nice -n 10 umtprd >/var/log/gtowifi-umtprd.log 2>&1 &
+    # The endpoints only exist once umtprd has written its descriptors:
+    # the function joins the gadget after that, or the bind fails.
+    i=0; while [ ! -e /dev/ffs-mtp/ep1 ] && [ $i -lt 10 ]; do sleep 0.5; i=$((i+1)); done
+    if [ ! -e /dev/ffs-mtp/ep1 ]; then
+        echo "mtp: umtprd not ready, left out"
+        pkill -x umtprd 2>/dev/null
+        exit 1
+    fi
+    UDC=$(cat "$G/UDC" 2>/dev/null); [ -n "$UDC" ] || UDC=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+    echo "" > "$G/UDC" 2>/dev/null
+    ln -s "$G/functions/ffs.mtp" "$G/configs/c.1/" 2>/dev/null
+    echo "CDC ECM Ethernet + MTP" > "$G/configs/c.1/strings/0x409/configuration" 2>/dev/null
+    if ! echo "$UDC" > "$G/UDC" 2>/dev/null; then
+        # Never lose the network to MTP.
+        echo "mtp: bind failed with MTP, without it"
+        rm -f "$G/configs/c.1/ffs.mtp"
+        pkill -x umtprd 2>/dev/null
+        echo "CDC ECM Ethernet" > "$G/configs/c.1/strings/0x409/configuration" 2>/dev/null
+        echo "$UDC" > "$G/UDC" 2>/dev/null
+        net_back
+        exit 1
+    fi
+    net_back
+    mkdir -p /var/lib/gtowifi
+    touch "$MARK"
+    chmod 644 "$MARK"
+    echo "mtp: on"
+    exit 0
+fi
+
+# off — only churn the gadget when the function is really there.
+if [ ! -e "$G/configs/c.1/ffs.mtp" ]; then
+    rm -f "$MARK"
+    echo "mtp: already off"
+    exit 0
+fi
+UDC=$(cat "$G/UDC" 2>/dev/null)
+echo "" > "$G/UDC" 2>/dev/null
+rm -f "$G/configs/c.1/ffs.mtp"
+pkill -x umtprd 2>/dev/null
+echo "CDC ECM Ethernet" > "$G/configs/c.1/strings/0x409/configuration" 2>/dev/null
+[ -n "$UDC" ] && echo "$UDC" > "$G/UDC" 2>/dev/null
+net_back
+rm -f "$MARK"
+echo "mtp: off"

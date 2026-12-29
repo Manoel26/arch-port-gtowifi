@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Gnome File Transferitor
+Comment=File transfer over the USB cable
+GenericName=USB file transfer
+Exec=gnome-file-transferitor
+Icon=gnome-file-transferitor
+Terminal=false
+Type=Application
+StartupNotify=true
+Categories=Utility;Settings;

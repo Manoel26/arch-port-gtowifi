@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Gnome File Transferitor: a folder with the transfer arrows -->
+  <path d="M14 40c0-6.6 5.4-12 12-12h24l11 13h43c6.6 0 12 5.4 12 12v40c0 6.6-5.4 12-12 12H26c-6.6 0-12-5.4-12-12z" fill="#3584e4"/>
+  <path d="M56 55v30M56 85l-9-9M56 85l9-9" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M74 85V55M74 55l-9 9M74 55l9 9" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

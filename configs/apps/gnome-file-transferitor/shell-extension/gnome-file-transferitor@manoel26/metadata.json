@@ -1,0 +1,8 @@
+{
+  "uuid": "gnome-file-transferitor@manoel26",
+  "name": "Gnome File Transferitor",
+  "description": "Quick Settings tile for the USB file transfer (MTP) — the switch from the Gnome File Transferitor app, in the GNOME notification menu.",
+  "shell-version": ["51"],
+  "url": "https://github.com/Manoel26/Gnome-File-Transferitor",
+  "version": 1
+}

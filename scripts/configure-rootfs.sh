@@ -200,5 +200,37 @@ ls -l "$R/etc/systemd/system/display-manager.service" 2>/dev/null || echo "  dis
 ls "$R/etc/systemd/system/multi-user.target.wants/" 2>/dev/null
 ls "$R/etc/systemd/system/sysinit.target.wants/" 2>/dev/null | grep gtowifi
 
+#──────────────────────────────────────────────────────────────────────────
+step "8. driver Vulkan Doraji + Gnome File Transferitor (novos)"
+#──────────────────────────────────────────────────────────────────────────
+# Driver Vulkan: .so é artifact de build local (82 MB, não versionado aqui);
+# apenas o ICD json entra no rootfs. O .so deve ser copiado à mão antes de
+# gerar a imagem (veja configs/drivers/vulkan-doraji/install.sh).
+if [ -f "$CFG/drivers/vulkan-doraji/freedreno_icd.aarch64.json" ]; then
+    sudo mkdir -p "$R/usr/share/vulkan/icd.d"
+    sudo install -m644 "$CFG/drivers/vulkan-doraji/freedreno_icd.aarch64.json" \
+        "$R/usr/share/vulkan/icd.d/"
+    echo "  ICD Vulkan Doraji instalado"
+else
+    echo "  AVISO: ICD Vulkan Doraji não encontrado em configs/drivers/vulkan-doraji/"
+fi
+if [ -f "$CFG/drivers/vulkan-doraji/install.sh" ]; then
+    echo "  (install.sh disponível para colocar libvulkan_freedreno.so no lugar)"
+fi
+
+# Gnome File Transferitor: app + extensão do Quick Settings
+sudo mkdir -p "$R/usr/local/bin" "$R/usr/share/applications" \
+    "$R/usr/share/icons/hicolor/scalable/apps" \
+    "$R/usr/share/gnome-shell/extensions"
+sudo install -m755 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor" \
+    "$R/usr/local/bin/"
+sudo install -m644 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor.desktop" \
+    "$R/usr/share/applications/"
+sudo install -m644 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor.svg" \
+    "$R/usr/share/icons/hicolor/scalable/apps/"
+sudo cp -a "$CFG/apps/gnome-file-transferitor/shell-extension/gnome-file-transferitor@manoel26" \
+    "$R/usr/share/gnome-shell/extensions/"
+echo "  Gnome File Transferitor instalado (app + tile do Quick Settings)"
+
 echo
 echo "CONFIGURE_A_OK"

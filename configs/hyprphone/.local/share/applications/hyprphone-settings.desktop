@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Settings
+GenericName=System settings
+Comment=Configure the hyprphone shell
+Exec=quickshell -c nandoroid ipc call settings open_direct
+Icon=hyprphone-settings
+Terminal=false
+Categories=Settings;
+Keywords=preferences;configure;hyprphone;
+StartupNotify=false

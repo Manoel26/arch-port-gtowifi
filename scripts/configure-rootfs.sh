@@ -218,19 +218,23 @@ if [ -f "$CFG/drivers/vulkan-doraji/install.sh" ]; then
     echo "  (install.sh disponível para colocar libvulkan_freedreno.so no lugar)"
 fi
 
-# Gnome File Transferitor: app + extensão do Quick Settings
-sudo mkdir -p "$R/usr/local/bin" "$R/usr/share/applications" \
-    "$R/usr/share/icons/hicolor/scalable/apps" \
-    "$R/usr/share/gnome-shell/extensions"
-sudo install -m755 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor" \
-    "$R/usr/local/bin/"
-sudo install -m644 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor.desktop" \
-    "$R/usr/share/applications/"
-sudo install -m644 "$CFG/apps/gnome-file-transferitor/gnome-file-transferitor.svg" \
-    "$R/usr/share/icons/hicolor/scalable/apps/"
-sudo cp -a "$CFG/apps/gnome-file-transferitor/shell-extension/gnome-file-transferitor@manoel26" \
-    "$R/usr/share/gnome-shell/extensions/"
-echo "  Gnome File Transferitor instalado (app + tile do Quick Settings)"
+# hyprphone: shell quickshell (nandoroid) + config Hyprland + launcher do
+# Settings na gaveta. O file transfer é o tile/página do próprio Settings
+# (backend gtowifi-mtp + umtprd instalados acima); o app GNOME foi removido.
+sudo mkdir -p "$R/home/alarm/.config/quickshell" "$R/home/alarm/.config" \
+    "$R/home/alarm/.local/share/applications" \
+    "$R/home/alarm/.local/share/icons/hicolor/scalable/apps"
+sudo cp -a "$CFG/hyprphone/.config/quickshell/nandoroid" "$R/home/alarm/.config/quickshell/"
+sudo cp -a "$CFG/hyprphone/.config/hypr" "$R/home/alarm/.config/"
+sudo install -m644 "$CFG/hyprphone/.bash_profile" "$R/home/alarm/.bash_profile"
+sudo install -m644 "$CFG/hyprphone/.local/share/applications/hyprphone-settings.desktop" \
+    "$R/home/alarm/.local/share/applications/"
+sudo install -m644 "$CFG/hyprphone/.local/share/icons/hicolor/scalable/apps/hyprphone-settings.svg" \
+    "$R/home/alarm/.local/share/icons/hicolor/scalable/apps/"
+sudo chown -R 1000:1000 "$R/home/alarm/.config/quickshell" "$R/home/alarm/.config/hypr" \
+    "$R/home/alarm/.bash_profile" "$R/home/alarm/.local/share/applications" \
+    "$R/home/alarm/.local/share/icons"
+echo "  hyprphone instalado (shell nandoroid + Hyprland + launcher do Settings)"
 
 echo
 echo "CONFIGURE_A_OK"

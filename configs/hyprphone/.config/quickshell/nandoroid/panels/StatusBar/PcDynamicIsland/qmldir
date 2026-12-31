@@ -1,0 +1,8 @@
+singleton OsdHelper OsdHelper.qml
+PcDiIdle PcDiIdle.qml
+PcDiMedia PcDiMedia.qml
+PcDiNotifs PcDiNotifs.qml
+PcDiOsd PcDiOsd.qml
+PcDiStopwatch PcDiStopwatch.qml
+PcDiTimer PcDiTimer.qml
+PcDynamicIsland PcDynamicIsland.qml

@@ -1,6 +1,6 @@
 # Créditos & Acknowledgments
 
-Este projeto (**Arch Linux ARM + GNOME no Samsung Galaxy Tab A 8.0 2019
+Este projeto (**Arch Linux ARM + hyprphone no Samsung Galaxy Tab A 8.0 2019
 Wi-Fi, SM-T290 / `gtowifi`**) é um porte da base criada pelo
 **void-on-gtowifi**: o mesmo kernel mainline 7.2.8, os mesmos fixes de
 hardware (extração de firmware no firstboot, gadget USB, UCM2 de áudio,
@@ -37,7 +37,11 @@ touch, configs de módulos) — adaptados de `runit`/Void para
 - **Mesa / Freedreno** — driver open-source da Adreno 504/506 (`a5xx`/FD505),
   OpenGL ES 3.1 / OpenGL 3.1 (fixes `FD_MESA_DEBUG=noubwc` e afins vieram
   da base Void).
-- **GNOME / Mutter** — desktop; rotação automática nativa via
+- **hyprphone** ([`TupaMem/hyprphone`](https://github.com/TupaMem/hyprphone)) —
+  shell atual (substituiu o GNOME e o pShellMaterial): **Hyprland** +
+  **quickshell** com gaveta de apps, dock, lock screen, quick settings,
+  Settings e gestos de toque em Rust (`touch-shell`); a config adaptada para
+  o gtowifi está em `configs/hyprphone/`. Rotação automática nativa via
   `iio-sensor-proxy` (`meta-orientation-manager`).
 - **PipeWire / WirePlumber / ALSA UCM2** — áudio (QDSP6 ADSP + aw87319 +
   perfil UCM2 `Samsung/gtowifi`, portado da base Void).

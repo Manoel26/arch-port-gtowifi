@@ -1,11 +1,17 @@
 # Porte de Arch Linux ARM — Samsung Galaxy Tab A 8.0 2019 (SM-T290 / gtowifi)
 
 **STATUS: ✅ FUNCIONANDO** — flashado e verificado no dispositivo em 20/12/2026;
-duas variantes de interface: **GNOME** e **pShellMaterial**.
+interface atual: **hyprphone** (shell Hyprland + quickshell; GNOME e
+pShellMaterial abandonadas).
+**UPDATE 31/12/2026 (hyprphone):** pShell abandonado, shell **hyprphone**
+implementado e file transfer integrado ao Settings; gaveta vê apps flatpak
+(Chrome), limpeza de pacotes e rootfs 13 GB → 7,2 GB — ver
+[Atualizações 31/12](#atualizações-31122026-hyprphone). Imagem:
+`arch-rootfs-hyprphone.sparse.img.xz` (release `v2026.12.31-hyprphone`).
 **UPDATE 27/12/2026:** fixes de hardware (Wi-Fi, Bluetooth, rotação, GPU, áudio) —
 ver [Correções 27/12](#correções-27122026). Imagem reconstruída:
 `arch-rootfs.sparse.img` md5 `b9b1fb0dc7362c2bc0083a306f687813`.
-**UPDATE 28/12/2026 (pShellMaterial):** rotação automática validada, nova
+**UPDATE 28/12/2026 (pShellMaterial — abandonado):** rotação automática validada, nova
 página **Bluetooth** nas Configurações, **cartão SD** no gerenciador de
 arquivos e **correções de Bluetooth** (tablet não aparecia / busca de
 dispositivos / envio com Wi-Fi) — ver
@@ -23,14 +29,16 @@ arch-port/
 ├── README.md            ← este arquivo
 ├── CREDITS.md           ← créditos (void-on-gtowifi/Kerem4838 = base)
 ├── .gitignore           ← exclui imagens grandes + rootfs/ do git
-├── arch-rootfs.img            imagem ext4 raw GNOME (6,9 GB — não flashar)
-├── arch-rootfs.sparse.img     **imagem GNOME para flash** (sparse, 3,0 GB)
+├── arch-rootfs.img            imagem ext4 raw hyprphone (9,3 GB — não flashar)
+├── arch-rootfs-hyprphone.sparse.img   **imagem hyprphone para flash** (sparse)
 ├── releases/                  assets compactados p/ a aba Releases do GitHub
-├── rootfs/                    árvore Arch GNOME (trabalho/ajustes; fora do git)
-├── rootfs-pshell/             árvore Arch pShellMaterial (sem GNOME; fora do git)
-├── configs/                   fstab + cartão SD (bin/ udev/ systemd/,
+├── rootfs/                    árvore Arch hyprphone (trabalho/ajustes; fora do git)
+├── rootfs-pshell/             árvore pShellMaterial (abandonada; fora do git)
+├── configs/                   fstab + cartão SD (bin/ udev/ systemd/), +
+│                              hyprphone/ (shell quickshell, Hyprland,
+│                              .bash_profile e launcher do Settings),
 │                              instalados pelo
-│                              configure-rootfs.sh)
+│                              configure-rootfs.sh
 ├── scripts/
 │   ├── configure-rootfs.sh    configs + swap + WiFi + units (histórico 20/12)
 │   ├── pacman-install.sh      GNOME via chroot/qemu (histórico 20/12)
@@ -307,6 +315,32 @@ intacta. Log em `/var/log/gtowifi-mtp.log`.
 
 > Não está nas imagens da release `v2026.12.28` (que já tinham sido
 > publicadas); vem na próxima. No tablet de teste está instalado.
+
+## Atualizações 31/12/2026 (hyprphone)
+
+- **pShell abandonado** — a interface passa a ser o **hyprphone** (Hyprland +
+  quickshell): gaveta de apps, dock, lock screen, quick settings, recents e
+  Settings com páginas. A config vive em `configs/hyprphone/` (nandoroid +
+  `.config/hypr` + `.bash_profile` + launcher do Settings) e é instalada pelo
+  `configure-rootfs.sh`.
+- **File transfer integrado ao hyprphone** — tile nos Quick Settings e página
+  **USB & file transfer** no Settings (`FileTransferStatus` → script
+  `gtowifi-file-transfer` → backend `gtowifi-mtp` + `umtprd`). O app GNOME
+  File Transferitor foi removido (o backend permanece).
+- **Ícone do Settings na gaveta** — `hyprphone-settings.desktop` + ícone
+  customizado, abre o Settings direto (igual ao Android).
+- **Apps flatpak na gaveta** — `XDG_DATA_DIRS` exportado no `.bash_profile`
+  com os exports do flatpak: o Chrome aparece e **novos flatpaks entram na
+  gaveta sem reiniciar o shell** (o quickshell monitora a pasta).
+- **Correções do shell** — página USB (imports, `SettingSection`,
+  `SwitchRow`), menu de long-press dos ícones (Hide/Pin/App info),
+  `FileTransferStatus` reescrito com `FileView`, refiltro da gaveta ao mudar
+  `hidden-apps.json`.
+- **Limpeza do Arch** — 119 pacotes removidos (toolchains gcc/clang/rust/go,
+  Waydroid, fontes CJK, extras GNOME/KDE, caches): 675 → 556 pacotes;
+  rootfs 13 GB → **7,2 GB** (imagem ~16 GB → **9,3 GB**).
+- **Imagem:** `arch-rootfs-hyprphone.sparse.img.xz` na release
+  `v2026.12.31-hyprphone`.
 
 ## Resultado final (verificado via SSH 172.16.42.1)
 

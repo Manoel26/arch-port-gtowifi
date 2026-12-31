@@ -2,6 +2,8 @@
 *.img
 rootfs/
 rootfs-*/
+arch-rootfs-pshell.*
+arch-rootfs-hyprphone.sparse.img
 kernel/build/
 # Images duplicados do kit de flash (o kernel principal está em kernel/Image)
 kernel/boot-installer/files-*/Image*

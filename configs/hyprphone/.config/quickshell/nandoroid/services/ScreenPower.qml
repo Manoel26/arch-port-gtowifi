@@ -1,0 +1,62 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import "../core"
+
+/**
+ * When the screen goes dark. The power key belongs to hyprphone-screen, a program of its
+ * own; this turns the screen off through it after a while without a touch, and tells the
+ * lock whenever it has gone off, whoever asked for it.
+ */
+Singleton {
+    id: root
+    signal wentOff()
+
+    readonly property int seconds: Config.ready ? Config.options.screen.offAfter : 0
+
+    // the screen dims this long before it goes off
+    readonly property int warning: Math.min(3, Math.floor(seconds / 2))
+    // Gestures at the edges stay with touch-shell, so the compositor sees no input: each
+    // one starts the count again, with new monitors.
+    property int gestures: 0
+    readonly property string screen: `${Quickshell.env("HOME")}/.local/bin/hyprphone-screen`
+    Connections {
+        target: TouchStream
+        function onHeard(word, args) {
+            if (word !== "release" && !((word === "nav" || word === "back") && (args[0] === "start" || args[0] === "end"))) return;
+            root.gestures++;
+            Quickshell.execDetached([root.screen, "undim"]);
+        }
+    }
+
+    // One monitor for each time, never a changed one: after a change of its timeout
+    // Quickshell's IdleMonitor can go on listening to the notification it has deleted.
+    Variants {
+        model: root.seconds > 0 ? [`${root.seconds} ${root.gestures}`] : []
+        Scope {
+            required property string modelData
+            IdleMonitor {
+                timeout: root.seconds - root.warning
+                // "Keep awake" and a playing video hold it
+                respectInhibitors: true
+                onIsIdleChanged: Quickshell.execDetached([root.screen, isIdle ? "dim" : "undim"])
+            }
+            IdleMonitor {
+                timeout: root.seconds
+                respectInhibitors: true
+                onIsIdleChanged: if (isIdle) Quickshell.execDetached(["sh", PhoneControls.script, "sleep", "on"])
+            }
+        }
+    }
+
+    // hyprphone-screen writes the level to come back to into this file each time it goes dark
+    FileView {
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/hyprphone-screen.level`
+        watchChanges: true
+        printErrors: false
+        onFileChanged: { reload(); root.wentOff(); }
+    }
+}
